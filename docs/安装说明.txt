@@ -1,0 +1,93 @@
+========================================================
+ 多人任务成就助手 v1.0
+ Monster Hunter Wilds / 怪物猎人荒野
+ 目标成就：Hunters United Forever
+          （通过多人游戏完成 100 个任务）
+========================================================
+
+【它解决什么问题】
+  这个成就要求"多人联机任务完成数 = 100"。
+  单人玩家、或者一直一个人打的人，猎人资料里的
+  「MULTI_QUEST_CLEAR（多人任务完成）」和
+  「GUEST_SOS_QUEST_CLEAR（参加救援次数）」
+  永远涨不上去，成就也就拿不到。
+  本 mod 把这两个计数补到 99，你只需要再打 1 场联机，正好凑满 100。
+
+【前置】
+  REFramework（Nexus mods 683）——必须已安装并能正常打开
+  reframework 菜单。
+
+【安装】
+  1. 把 MultiQuestAchieveHelper.lua 复制到：
+       游戏目录\reframework\autorun\
+  2. 重启游戏（autorun 只在启动时加载）
+
+【使用】
+  1. 进游戏、载入你的存档
+  2. 按 REFramework 快捷键打开菜单
+  3. 进入 Script Generated UI → 「多人与救援计数助手 v1.0」
+  4. 点「① 读取当前数值」——先看看 [1] [2] 两项现在是多少
+  5. 点「② 一键补到 99」——会打印修改前后
+  6. 回游戏，随便打一场联机任务（救援别人最快）
+  7. 成就弹出 → 在游戏里存档（重要，不存就只在内存里）
+
+【原理（为什么安全）】
+  它不修改存档文件、不动校验和、不写二进制。
+  它调用的是游戏自己的两个接口：
+     getCount(app.HunterProfileDef.COUNT_TYPE) -> Int32
+     addCount(app.HunterProfileDef.COUNT_TYPE) -> Void（每次 +1）
+  改完之后存档是游戏自己序列化写出来的，
+  格式、版本、校验全部合法，和"你真的打了 100 场"在数据上完全一致。
+  关掉 mod 也不会留下任何可疑痕迹。
+
+【注意事项】
+  1. 请先备份存档（关键！）
+       存档位置：Steam\userdata\<你的ID>\2246340\remote\win64_save\
+       把整个 win64_save 文件夹复制一份留着
+  2. 该接口只有 +1，没有减法，也没有 setCount
+       补过头只能靠备份回滚，所以要备份
+  3. 计数到了不会立刻弹成就
+       成就是在「任务结算 / 回标题 / 存档」这类事件里判定的，
+       所以补完必须再打一场任务
+  4. 建议补到 99 再打一场，而不是直接补到 100
+       实测：直接到 100 有时不判定；99 + 一场联机最稳
+  5. 只影响你自己的本地存档，不改游戏文件
+
+【常见问题】
+  Q: 点了没反应 / 面板上一行红字
+  A: 红字是真错误。看 reframework\data\achieve_helper_error.json，
+     里面有完整报错。通常是还没进档（没载入存档）导致的。
+
+  Q: 补完打了一场没弹
+  A: 再点一次「②」看读数是否已经 99；如果已经是 99，
+     再打一场（有的场合结算判定要两次），或者直接回标题再进一次。
+
+  Q: 想撤销
+  A: 把备份的 win64_save 覆盖回去即可。
+
+【作者备注】
+  这套下标是通过 REFramework 反射枚举 HunterProfileDef.COUNT_TYPE 得到的，
+  顺序为：
+    0 VETERAN_HUNT
+    1 GUEST_SOS_QUEST_CLEAR   ← 本 mod 补这项
+    2 MULTI_QUEST_CLEAR       ← 本 mod 补这项
+    3 FOLLOW
+    4 OTOMO_ACCOMPANY_QUEST_CLEAR
+    5 CIRCLE
+    6 FISHING
+    7 GRILL
+    8 CAMPFIRE_COOKING
+    9 RIDE
+   10 STEALTH
+   11 WEAK_ATTACK
+   12 TENT_CUSTOMIZE
+   13 LOOK_GOLD_CROWN
+   14 SEIKRET_CUSTOMIZE
+   15 SUPPORT_CAT_LEADER
+   16 MORIVER_GRILL
+   17 ACTIVITY_BOARD
+   18 ONLINE_LOBBY
+   19 BOWLING_CLEAR
+   20 BOWLING_S_CLEAR
+   21 MAX
+========================================================
